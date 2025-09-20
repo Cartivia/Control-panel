@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Cartivia Game Tools</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #53B3CB; /* Sky Blue */
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    header img {
+      max-width: 160px;
+      margin: 10px auto 5px auto;
+      display: block;
+    }
+    @import url('https://fonts.googleapis.com/css2?family=Reem+Kufi+Ink&display=swap');
+    .card {
+      background: #F4FFFD; /* White-ish */
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin: 15px auto;
+      width: 95%;
+      max-width: 500px;
+    }
+    .section-title {
+      font-family: 'Reem Kufi Ink', cursive;
+      font-size: 22px;
+      font-weight: bold;
+      background: #32104D; /* Purple - logo color */
+      color: #fff;
+      padding: 8px 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    #timer {
+      font-size: 70px;
+      font-weight: bold;
+      color: #ED254E; /* Red */
+      margin: 15px 0 20px 0;
+      font-family: 'Courier New', monospace;
+    }
+    table {
+      margin: 0 auto 20px auto;
+      border-collapse: collapse;
+      width: 100%;
+      background: #F9DC5C; /* Yellow */
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 2px solid #f0f0f0;
+      font-size: 18px;
+    }
+    th {
+      background: #ffe082;
+    }
+    .btn {
+      padding: 6px 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 2px;
+      transition: 0.2s;
+    }
+    .btn:hover {
+      transform: scale(1.1);
+    }
+    .add { background: #4CAF50; color: white; }   /* Green */
+    .remove { background: #ED254E; color: white; } /* Red */
+    .action-btn {
+      margin: 10px 8px;
+      padding: 10px 18px;
+      font-size: 18px;
+      border-radius: 8px;
+    }
+    .add-player { background: #4CAF50; color: white; } /* Green */
+    .reset { background: #ED254E; color: white; }     /* Red */
+    .start { background: #ED254E; color: white; }     /* Red */
+  </style>
+</head>
+<body>
+  <header>
+    <img src="Cartivia logo.png" alt="شعار المتجر">
+  </header>
+
+  <!-- العداد -->
+  <div class="card">
+    <div class="section-title">⏱️ عداد الوقت</div>
+    <div>
+      <input type="number" id="minutes" placeholder="الدقائق" min="1" style="font-size:16px; padding:5px; width:80px;">
+      <button onclick="startTimer()" class="action-btn start">ابدأ الجولة</button>
+    </div>
+    <div id="timer">00:00</div>
+  </div>
+
+  <!-- لوحة النقاط -->
+  <div class="card">
+    <div class="section-title">📊 لوحة النقاط</div>
+    <table id="scoreboard">
+      <thead>
+        <tr>
+          <th>اللاعب</th>
+          <th>النقاط</th>
+          <th>تحكم</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td contenteditable="true">🤾 لاعب 1</td>
+          <td id="score-1">0</td>
+          <td>
+            <button class="btn add" onclick="changeScore(1, 1)">+</button>
+            <button class="btn remove" onclick="changeScore(1, -1)">-</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div>
+      <button class="action-btn add-player" onclick="addPlayer()">➕ إضافة لاعب</button>
+      <button class="action-btn reset" onclick="resetScores()">🔄 إعادة النقاط</button>
+    </div>
+  </div>
+
+  <!-- الصوت -->
+  <audio id="alarm" src="alarm.mp3" preload="auto"></audio>
+
+  <script>
+    let timerInterval;
+    function startTimer() {
+      clearInterval(timerInterval);
+      let minutes = document.getElementById("minutes").value || 1;
+      let seconds = minutes * 60;
+
+      const audio = document.getElementById("alarm");
+      // Allow Safari and mobile browsers to unlock audio
+      audio.play().then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+      }).catch(()=>{});
+
+      timerInterval = setInterval(() => {
+        let min = Math.floor(seconds / 60);
+        let sec = seconds % 60;
+        document.getElementById("timer").textContent =
+          (min < 10 ? "0" : "") + min + ":" + (sec < 10 ? "0" : "") + sec;
+        if (seconds <= 0) {
+          clearInterval(timerInterval);
+          audio.play().catch(()=>{});
+        }
+        seconds--;
+      }, 1000);
+    }
+    function changeScore(playerId, delta) {
+      let scoreCell = document.getElementById("score-" + playerId);
+      let score = parseInt(scoreCell.textContent);
+      scoreCell.textContent = score + delta;
+    }
+    let playerCount = 1;
+    function addPlayer() {
+      playerCount++;
+      let table = document.getElementById("scoreboard").getElementsByTagName("tbody")[0];
+      let row = table.insertRow();
+      let cell1 = row.insertCell(0);
+      let cell2 = row.insertCell(1);
+      let cell3 = row.insertCell(2);
+      cell1.contentEditable = "true";
+      cell1.textContent = "🤾 لاعب " + playerCount;
+      cell2.textContent = "0";
+      cell2.id = "score-" + playerCount;
+      cell3.innerHTML =
+        '<button class="btn add" onclick="changeScore(' + playerCount + ', 1)">+</button>' +
+        '<button class="btn remove" onclick="changeScore(' + playerCount + ', -1)">-</button>';
+    }
+    function resetScores() {
+      let scores = document.querySelectorAll('[id^="score-"]');
+      scores.forEach(score => score.textContent = "0");
+    }
+  </script>
+</body>
+</html>
